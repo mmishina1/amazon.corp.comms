@@ -443,7 +443,15 @@ p{margin:0}
 .shield{position:absolute;left:600px;top:320px;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;border:3px dashed var(--green);opacity:0;transition:opacity .8s;animation:spin 14s linear infinite;z-index:2;pointer-events:none}
 .shield.on{opacity:.85}
 #s12 .s6{margin-top:42px}
+/* start screen */
+#startov{position:fixed;inset:0;z-index:500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer;transition:opacity .6s}
+#startov.gone{opacity:0;pointer-events:none}
+#startov .k{font-family:var(--mono);font-size:14px;letter-spacing:.3em;color:#5a6676;text-transform:uppercase}
+#startov button{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;padding:20px 38px;border-radius:999px;border:2px solid #ff9900;color:#ff9900;font-family:var(--display);font-size:26px;font-weight:700;box-shadow:0 0 40px rgba(255,153,0,.2);transition:background .2s,color .2s}
+#startov button:hover,#startov button:focus-visible{background:#ff9900;color:#000}
+#startov small{font-family:var(--mono);font-size:13px;color:#5a6676;letter-spacing:.12em}
 </style>
+<div id="startov"><div class="k">Crisis communication challenge</div><button id="startbtn">▶&nbsp; Start presentation</button><small>Click or press Enter · opens full screen</small></div>
 <div id="bar"></div>
 <div id="num"></div>
 <div id="hint">→ next slide · ← back · F full screen</div>
@@ -862,6 +870,7 @@ function next(){/* manual items (e.g. final "Thank you") wait for a press; other
 function prev(){go(cur-1);}
 
 addEventListener('keydown',e=>{const k=e.key;
+  if(!started){if(["Enter"," ","ArrowRight","PageDown"].includes(k)){e.preventDefault();begin();}return;}
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
   else if(k==='Home')go(0);else if(k==='End')go(slides.length-1,true);
@@ -874,9 +883,9 @@ document.addEventListener("fullscreenchange",()=>{const b=document.getElementByI
 (function(){const d=document.getElementById("navdots");slides.forEach((s,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Slide "+(i+1));b.addEventListener("click",()=>go(i));d.appendChild(b);});
   document.getElementById("pv").addEventListener("click",prev);document.getElementById("nx").addEventListener("click",next);
   document.getElementById("fs").addEventListener("click",toggleFS);})();
-let wheelLock=0;addEventListener("wheel",e=>{const dy=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(dy)<25)return;const now=Date.now();if(now<wheelLock)return;wheelLock=now+700;dy>0?next():prev();},{passive:true});
-addEventListener('click',e=>{if(e.target.closest('button'))return;(e.clientX<innerWidth*0.25)?prev():next();});
-let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){d<0?next():prev();e.preventDefault();}tx=null;});
+let wheelLock=0;addEventListener("wheel",e=>{if(!started)return;const dy=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(dy)<25)return;const now=Date.now();if(now<wheelLock)return;wheelLock=now+700;dy>0?next():prev();},{passive:true});
+addEventListener('click',e=>{if(!started)return;if(e.target.closest('button'))return;(e.clientX<innerWidth*0.25)?prev():next();});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(!started)return;if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){d<0?next():prev();e.preventDefault();}tx=null;});
 
 /* slide 5 leaked rows */
 (function(){const cities=['São Paulo','Rio de Janeiro','Belo Horizonte','Curitiba','Salvador','Recife','Porto Alegre','Brasília','Fortaleza','Manaus'];const dom=['gmail.com','hotmail.com','uol.com.br','outlook.com','yahoo.com.br'];
@@ -922,7 +931,10 @@ function confetti(){const c=document.getElementById('conf13');c.innerHTML='';con
     p.style.animationDuration=(2.5+Math.random()*2.5)+'s';p.style.animationDelay=(Math.random()*1.2)+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(p);}}
 
 const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
-go(start, start>0 && false);
+let started=false;
+function begin(){if(started)return;started=true;document.getElementById("startov").classList.add("gone");
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement)toggleFS();go(start);}
+document.getElementById("startov").addEventListener("click",e=>{e.stopPropagation();begin();});
 })();
 </script>
 </html>
