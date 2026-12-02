@@ -449,9 +449,13 @@ p{margin:0}
 #startov .k{font-family:var(--mono);font-size:14px;letter-spacing:.3em;color:#5a6676;text-transform:uppercase}
 #startov button{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;padding:20px 38px;border-radius:999px;border:2px solid #ff9900;color:#ff9900;font-family:var(--display);font-size:26px;font-weight:700;box-shadow:0 0 40px rgba(255,153,0,.2);transition:background .2s,color .2s}
 #startov button:hover,#startov button:focus-visible{background:#ff9900;color:#000}
+#startov.ready .k,#startov.ready button{display:none}
+#startov.ready small{position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#2a323c}
+#startready{display:none;font-family:var(--mono);font-size:22px;color:#2a323c;animation:blink 1.6s steps(2) infinite}
+#startov.ready #startready{display:block}
 #startov small{font-family:var(--mono);font-size:13px;color:#5a6676;letter-spacing:.12em}
 </style>
-<div id="startov"><div class="k">Crisis communication challenge</div><button id="startbtn">▶&nbsp; Start presentation</button><small>Click or press Enter · opens full screen</small></div>
+<div id="startov"><div class="k">Crisis communication challenge</div><button id="startbtn">⛶&nbsp; Full screen</button><small id="starthint">Click or press Enter · then press → to start</small><div id="startready">→</div></div>
 <div id="bar"></div>
 <div id="num"></div>
 <div id="hint">→ next slide · ← back · F full screen</div>
@@ -870,7 +874,7 @@ function next(){/* manual items (e.g. final "Thank you") wait for a press; other
 function prev(){go(cur-1);}
 
 addEventListener('keydown',e=>{const k=e.key;
-  if(!started){if(["Enter"," ","ArrowRight","PageDown"].includes(k)){e.preventDefault();begin();}return;}
+  if(!started){if(["Enter"," ","ArrowRight","PageDown"].includes(k)){e.preventDefault();activate();}else if(k==="f"||k==="F"){enterFS().then(()=>readyUp()).catch(()=>{});}return;}
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
   else if(k==='Home')go(0);else if(k==='End')go(slides.length-1,true);
@@ -931,10 +935,15 @@ function confetti(){const c=document.getElementById('conf13');c.innerHTML='';con
     p.style.animationDuration=(2.5+Math.random()*2.5)+'s';p.style.animationDelay=(Math.random()*1.2)+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(p);}}
 
 const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
-let started=false;
-function begin(){if(started)return;started=true;document.getElementById("startov").classList.add("gone");
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement)toggleFS();go(start);}
-document.getElementById("startov").addEventListener("click",e=>{e.stopPropagation();begin();});
+let started=false,ready=false;
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function readyUp(msg){ready=true;const o=document.getElementById("startov");o.classList.add("ready");document.getElementById("starthint").textContent=msg||"Press → to start";}
+function enterFS(){const el=document.documentElement;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);return r&&r.then?r:Promise.resolve();}catch(e){return Promise.reject(e);}}
+function begin(){if(started)return;started=true;document.getElementById("startov").classList.add("gone");go(start);}
+let pend=false;
+function activate(){if(started)return;if(!ready&&!isFS()){if(pend)return;pend=true;let done=false;const fin=m=>{if(done)return;done=true;readyUp(m);};const BLOCK="Full screen is blocked here: press Cmd+Ctrl+F (Mac) or F11 (Windows), then → to start";
+  enterFS().then(()=>fin()).catch(()=>fin(BLOCK));setTimeout(()=>{if(!isFS())fin(BLOCK);},1000);return;}begin();}
+document.getElementById("startov").addEventListener("click",e=>{e.stopPropagation();activate();});
 })();
 </script>
 </html>
