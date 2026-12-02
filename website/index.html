@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Friday Blackout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080c; --panel:#0e131a; --panel2:#131a23; --line:#222c38;
+  --text:#eef2f6; --muted:#8b98a8; --dim:#5a6676;
+  --orange:#ff9900; --red:#ff3d47; --green:#22d47b; --blue:#4da3ff; --yellow:#ffd23f;
+  --amz:var(--orange); --br:var(--green); --aws:var(--blue);
+  color-scheme:dark;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--text);font-family:var(--body)}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));background:var(--bg);overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(1200px 700px at 80% -10%,rgba(255,153,0,.07),transparent 60%),
+  radial-gradient(900px 600px at -10% 110%,rgba(77,163,255,.06),transparent 60%),
+  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/60px 60px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/60px 60px;pointer-events:none}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);opacity:.35;z-index:50}
+
+.slide{position:absolute;inset:0;padding:80px 110px 90px;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s}
+.slide.active{opacity:1;visibility:visible}
+.f{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.f.in{opacity:1;transform:none}
+
+.kick{font-family:var(--mono);font-size:22px;letter-spacing:.22em;color:var(--orange);text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.kick::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 14px var(--red);animation:blink 1.2s steps(2) infinite}
+.kick.ok::before{background:var(--green);box-shadow:0 0 14px var(--green)}
+@keyframes blink{50%{opacity:.15}}
+h2{font-family:var(--display);font-size:74px;line-height:1.02;letter-spacing:-.025em;margin:18px 0 0;font-weight:700;max-width:1600px}
+h3{font-family:var(--display);font-size:34px;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.o{color:var(--orange)}.r{color:var(--red)}.g{color:var(--green)}.b{color:var(--blue)}.m{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.take{position:absolute;left:110px;right:110px;bottom:70px;padding:24px 34px;border-left:4px solid var(--orange);background:linear-gradient(90deg,rgba(255,153,0,.10),rgba(255,153,0,0));font-size:32px;font-family:var(--display);font-weight:500}
+.take.red{border-color:var(--red);background:linear-gradient(90deg,rgba(255,61,71,.12),transparent)}
+.take.blue{border-color:var(--blue);background:linear-gradient(90deg,rgba(77,163,255,.12),transparent)}
+.take.green{border-color:var(--green);background:linear-gradient(90deg,rgba(34,212,123,.12),transparent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:1px solid currentColor}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* UI chrome */
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--orange);width:0;transition:width .4s;z-index:100;box-shadow:0 0 12px var(--orange)}
+#num{position:fixed;right:22px;bottom:16px;font-family:var(--mono);font-size:13px;color:#7c8796;z-index:100;letter-spacing:.1em}
+#hint{position:fixed;left:22px;bottom:16px;font-family:var(--mono);font-size:12px;color:#5a6676;z-index:100;transition:opacity 1s}
+
+/* ============ SLIDE 1: cold open ============ */
+#s1{padding:0}
+.browser{position:absolute;left:210px;top:100px;width:1500px;height:860px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 120px rgba(0,0,0,.6);transition:all 1.4s cubic-bezier(.7,0,.2,1);color:#0f1111}
+.chrome{height:52px;background:#dee1e6;display:flex;align-items:center;gap:10px;padding:0 18px}
+.chrome i{width:13px;height:13px;border-radius:50%;background:#ff5f57}.chrome i:nth-child(2){background:#febc2e}.chrome i:nth-child(3){background:#28c840}
+.url{margin-left:20px;flex:1;height:32px;border-radius:16px;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:16px;color:#3c4043;gap:8px}
+.url b{font-weight:500}
+.page{position:relative;height:calc(100% - 52px);background:#eaeded}
+.store-h{height:72px;background:#131921;display:flex;align-items:center;gap:30px;padding:0 28px;color:#fff}
+.logo{font-family:var(--display);font-weight:700;font-size:34px;letter-spacing:-.02em;position:relative}
+.logo::after{content:"";position:absolute;left:4px;right:6px;bottom:-4px;height:6px;border-bottom:3px solid var(--orange);border-radius:0 0 50% 50%}
+.search{flex:1;height:44px;border-radius:8px;background:#fff;display:flex;overflow:hidden}
+.search span{flex:1;padding:12px 16px;color:#777;font-size:16px}
+.search em{width:56px;background:#febd69}
+.store-nav{height:40px;background:#232f3e;color:#fff;font-size:15px;display:flex;gap:26px;align-items:center;padding:0 28px}
+.hero{margin:18px 22px;height:220px;border-radius:10px;background:linear-gradient(110deg,#0b0b0b 0%,#1d1d1d 55%,#ff9900 55.2%,#ffb84d 100%);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 50px}
+.hero small{font-family:var(--mono);letter-spacing:.3em;color:#ff9900;font-size:16px}
+.hero strong{font-family:var(--display);font-size:66px;line-height:1;margin-top:8px}
+.hero span{font-size:20px;margin-top:10px;color:#ccc}
+.prods{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:0 22px}
+.prod{background:#fff;border-radius:8px;padding:14px;height:300px;display:flex;flex-direction:column;gap:8px}
+.prod .img{flex:1;border-radius:6px;background:linear-gradient(135deg,#f3f3f3,#dcdcdc);position:relative}
+.prod .img::after{content:"";position:absolute;inset:28% 30%;border-radius:14px;background:var(--c,#333);opacity:.85}
+.prod .deal{background:#cc0c39;color:#fff;font-size:13px;font-weight:600;padding:4px 8px;border-radius:4px;width:max-content}
+.prod .nm{font-size:15px}
+.prod .pr{font-size:22px;font-weight:600}
+.err{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.err .code{font-family:var(--display);font-size:170px;font-weight:700;color:#d1d5db;line-height:1}
+.err h4{font-size:36px;margin:0;font-family:var(--display)}
+.err p{color:#555;font-size:20px;max-width:700px}
+.err .sad{font-family:var(--mono);color:#cc0c39;font-size:16px;letter-spacing:.15em}
+.browser.down .err{display:flex}
+.browser.glitch .page{animation:glitch .18s steps(2) infinite}
+@keyframes glitch{0%{transform:translate(0);filter:none;clip-path:inset(0 0 0 0)}25%{transform:translate(-14px,4px);filter:hue-rotate(90deg) saturate(3);clip-path:inset(10% 0 40% 0)}50%{transform:translate(10px,-6px);filter:invert(1);clip-path:inset(50% 0 5% 0)}75%{transform:translate(-6px,2px);filter:contrast(3);clip-path:inset(0 0 70% 0)}100%{transform:translate(4px,0)}}
+.spinner{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border:6px solid rgba(0,0,0,.1);border-top-color:#ff9900;border-radius:50%;animation:spin .8s linear infinite;display:none}
+.browser.loading .spinner{display:block}
+.browser.loading .prods,.browser.loading .hero{opacity:.35;transition:opacity .4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.term{position:absolute;right:150px;bottom:110px;width:820px;min-height:330px;background:rgba(4,8,6,.96);border:1px solid #1d3b2b;border-radius:14px;padding:26px 30px;font-family:var(--mono);font-size:21px;line-height:1.6;color:#39ff88;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px rgba(57,255,136,.12);opacity:0;transform:scale(.96);transition:all .4s}
+.term.show{opacity:1;transform:none}
+.term .hd{color:#5d7d6b;font-size:15px;margin-bottom:10px;letter-spacing:.12em}
+.term .warn{color:var(--red)}
+.term .cur{display:inline-block;width:12px;height:22px;background:#39ff88;vertical-align:-3px;animation:blink 1s steps(2) infinite}
+.browser.away{transform:translate(0,40px) scale(.62);filter:blur(10px) grayscale(1);opacity:.06}
+.title1{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px;pointer-events:none}
+.title1 > *{opacity:0;transform:translateY(30px);transition:all .8s cubic-bezier(.2,.8,.2,1)}
+.title1.show > *{opacity:1;transform:none}
+.title1.show > :nth-child(2){transition-delay:.15s}.title1.show > :nth-child(3){transition-delay:.45s}.title1.show > :nth-child(4){transition-delay:.7s}.title1.show > :nth-child(5){transition-delay:.95s}
+.mega{font-family:var(--display);font-weight:700;font-size:250px;letter-spacing:-.05em;line-height:.85;margin:26px 0 0;position:relative;color:#fff}
+.mega span{color:var(--orange)}
+.glt{position:relative;display:inline-block}
+.glt::before,.glt::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.glt::before{color:var(--red);transform:translate(-6px,0);clip-path:inset(0 0 60% 0);animation:g1 2.6s infinite steps(1);mix-blend-mode:screen}
+.glt::after{color:var(--blue);transform:translate(6px,0);clip-path:inset(55% 0 0 0);animation:g2 3.1s infinite steps(1);mix-blend-mode:screen}
+@keyframes g1{0%,88%{clip-path:inset(0 0 100% 0)}90%{clip-path:inset(10% 0 55% 0);transform:translate(-10px,0)}94%{clip-path:inset(40% 0 30% 0);transform:translate(8px,0)}}
+@keyframes g2{0%,85%{clip-path:inset(100% 0 0 0)}88%{clip-path:inset(60% 0 10% 0);transform:translate(10px,0)}92%{clip-path:inset(20% 0 65% 0);transform:translate(-8px,0)}}
+.sub1{font-family:var(--display);font-size:56px;font-weight:500;margin-top:36px;color:#d8dee6}
+.fronts{display:flex;gap:18px;margin-top:40px}
+.fronts .tag{font-size:22px;padding:12px 22px}
+.team{position:absolute;left:140px;bottom:70px;font-size:20px;color:var(--muted);letter-spacing:.02em}
+.skip{position:absolute;right:40px;top:30px;font-family:var(--mono);font-size:14px;color:#5a6676;letter-spacing:.15em}
+
+/* ============ SLIDE 2: timeline ============ */
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:70px}
+.tl-line{position:absolute;left:0;right:0;top:22px;height:3px;background:var(--line)}
+.tl-line i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:linear-gradient(90deg,var(--orange),var(--red));transition:width .8s;box-shadow:0 0 14px var(--red)}
+.ev{position:relative;padding-top:64px}
+.ev::before{content:"";position:absolute;top:10px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:3px solid var(--red);box-shadow:0 0 18px var(--red)}
+.ev.last::before{border-color:var(--orange);box-shadow:0 0 18px var(--orange)}
+.when{font-family:var(--mono);font-size:20px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.ev .card{margin-top:16px;height:470px;display:flex;flex-direction:column;gap:14px}
+.ev .viz{height:190px;border-radius:14px;background:var(--panel2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.ev h3{font-size:36px;line-height:1.1}
+.ev p{font-size:21px;color:var(--muted);line-height:1.4}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .v{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 2.4s ease}
+.f.in .ring .v{stroke-dashoffset:0}
+.ring b{position:absolute;font-family:var(--display);font-size:44px;color:var(--red)}
+.ring small{position:absolute;margin-top:66px;font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.15em}
+.rack{display:flex;flex-direction:column;gap:12px}
+.rack div{width:220px;height:34px;border-radius:6px;background:#1b232e;display:flex;align-items:center;gap:8px;padding:0 12px}
+.rack div i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.f.in .rack div i{animation:ledoff .5s forwards,blink .6s steps(2) .5s infinite}
+.rack div i:nth-child(2){animation-delay:.2s,.7s!important}.rack div i:nth-child(3){animation-delay:.35s,.85s!important}
+.rack div em{flex:1;height:4px;border-radius:2px;background:#2a3542;margin-left:10px}
+@keyframes ledoff{to{background:var(--red);box-shadow:0 0 8px var(--red)}}
+.news{background:#f4f1ea;color:#111;width:86%;padding:18px 20px;border-radius:8px;transform:rotate(-2deg)}
+.news .brk{display:inline-block;background:var(--red);color:#fff;font-family:var(--mono);font-size:13px;padding:3px 8px;letter-spacing:.15em}
+.news strong{display:block;font-family:Georgia,serif;font-size:27px;line-height:1.1;margin-top:8px}
+.bf{font-family:var(--display);font-weight:700;font-size:46px;color:var(--orange);position:relative;letter-spacing:-.02em}
+.bf::after{content:"";position:absolute;left:-12px;right:-12px;top:52%;height:5px;background:var(--red);transform:rotate(-8deg) scaleX(0);transform-origin:left;transition:transform .6s .6s}
+.f.in .bf::after{transform:rotate(-8deg) scaleX(1)}
+.bf small{position:absolute;left:0;right:0;top:100%;text-align:center;font-family:var(--mono);font-size:14px;color:var(--red);letter-spacing:.2em;margin-top:10px}
+
+/* ============ GAUGES ============ */
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:60px}
+.gauge{text-align:center}
+.gauge svg{width:420px;height:240px;overflow:visible}
+.gauge .arc{transition:stroke-dashoffset 2s cubic-bezier(.5,0,.2,1)}
+.gauge .ndl{transition:transform 2s cubic-bezier(.5,0,.2,1);transform-origin:210px 210px}
+.gauge .state{font-family:var(--mono);font-size:24px;letter-spacing:.25em;margin-top:-8px;transition:color .5s}
+.gauge h3{font-size:44px;margin-top:22px}
+.gauge p{font-size:25px;color:var(--muted);margin-top:10px;line-height:1.35;padding:0 20px}
+
+/* ============ SLIDE 4: stakeholders ============ */
+.stk{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px}
+.stk .card{height:560px;display:flex;flex-direction:column;gap:18px}
+.stk .w{height:230px;border-radius:14px;background:var(--panel2);padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative;overflow:hidden}
+.stk h3{font-size:38px}
+.stk p{font-size:22px;color:var(--muted);line-height:1.4}
+.toast{background:#fff;color:#111;border-radius:10px;padding:16px;border-left:6px solid #cc0c39;font-size:17px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast b{display:block;font-size:18px;margin-bottom:4px}
+.btn-dis{align-self:flex-start;background:#3a4452;color:#8693a3;font-size:15px;border-radius:6px;padding:8px 14px;margin-top:6px}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.big{font-family:var(--display);font-weight:700;font-size:70px;line-height:1}
+.spark{width:100%;height:80px}
+.spark path{fill:none;stroke-width:4;stroke-dasharray:600;stroke-dashoffset:600}
+.f.in .spark path{animation:draw 2.4s .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mini{display:flex;gap:10px;flex-wrap:wrap}
+.mini span{font-family:var(--mono);font-size:15px;padding:5px 10px;border-radius:6px;background:rgba(255,61,71,.12);color:#ff8a90}
+
+/* ============ SLIDE 5: Brazil breach ============ */
+.br5{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;margin-top:50px}
+.leak{height:560px;border-radius:22px;background:#04070a;border:1px solid #2a1a1c;position:relative;overflow:hidden;padding:34px}
+.leak .cnt{font-family:var(--display);font-weight:700;font-size:150px;color:var(--red);line-height:1;letter-spacing:-.04em;text-shadow:0 0 40px rgba(255,61,71,.4)}
+.leak .cap{font-size:28px;margin-top:10px}
+.rows{position:absolute;left:34px;right:34px;bottom:0;height:300px;overflow:hidden;font-family:var(--mono);font-size:17px;color:#7a5558;line-height:1.75;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.rows div{animation:scrollup 14s linear infinite}
+@keyframes scrollup{to{transform:translateY(-50%)}}
+.rows span{color:#ff7a81}
+.pressc{background:#f4f1ea;color:#111;border-radius:16px;padding:30px 34px;transform:rotate(1.2deg);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.pressc .brk{background:var(--red);color:#fff;font-family:var(--mono);font-size:16px;padding:5px 10px;letter-spacing:.18em;display:inline-block}
+.pressc strong{display:block;font-family:Georgia,serif;font-size:42px;line-height:1.08;margin-top:14px}
+.pressc em{display:block;font-family:Georgia,serif;color:#555;font-size:21px;margin-top:10px}
+.notus{margin-top:26px;font-family:var(--mono);font-size:20px;color:var(--yellow);letter-spacing:.06em}
+.risks{display:flex;flex-direction:column;gap:16px;margin-top:30px}
+.risk{display:flex;gap:20px;align-items:flex-start;font-size:23px;line-height:1.35}
+.risk b{display:inline-block;min-width:190px;font-family:var(--display);font-size:26px}
+
+/* ============ SLIDE 6: AWS chain ============ */
+.chain{display:flex;align-items:flex-start;justify-content:space-between;margin-top:80px;position:relative}
+.node{width:300px;text-align:center;position:relative;z-index:2}
+.node .c{width:190px;height:190px;border-radius:50%;margin:0 auto;border:4px solid var(--blue);display:flex;align-items:center;justify-content:center;background:var(--panel);font-family:var(--display);font-weight:700;font-size:44px;color:var(--blue);box-shadow:0 0 40px rgba(77,163,255,.25)}
+.node h3{margin-top:26px;font-size:36px}
+.node p{font-size:21px;color:var(--muted);margin-top:8px;line-height:1.4}
+.slide.play .node .c{animation:fail .6s forwards;animation-delay:calc(var(--i)*1.1s + .4s)}
+@keyframes fail{to{border-color:var(--red);color:var(--red);box-shadow:0 0 60px rgba(255,61,71,.45)}}
+.link{position:absolute;top:93px;height:4px;background:var(--line);z-index:1;overflow:hidden}
+.link i{position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:left;box-shadow:0 0 10px var(--red)}
+.slide.play .link i{animation:fill .7s forwards;animation-delay:calc(var(--i)*1.1s + .7s)}
+@keyframes fill{to{transform:scaleX(1)}}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;width:300px;margin:22px auto 0}
+.tiles i{height:24px;border-radius:4px;background:var(--blue);opacity:.75}
+.slide.play .tiles i{animation:flick .5s steps(2) 3,off .4s forwards;animation-delay:var(--d),calc(var(--d) + 1.5s)}
+@keyframes flick{50%{background:var(--red);opacity:1}}
+@keyframes off{to{background:#3a161b;opacity:1;box-shadow:inset 0 0 0 1px #7a2f37}}
+
+/* ============ SLIDE 7: strategy ============ */
+.strat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:56px}
+.strat .card{min-height:470px}
+.strat h3{font-size:34px;margin-bottom:24px;display:flex;align-items:center;gap:14px}
+.li{display:flex;gap:16px;align-items:center;font-size:26px;padding:16px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.ic.ok{background:rgba(34,212,123,.15);color:var(--green)}
+.ic.no{background:rgba(255,61,71,.15);color:var(--red)}
+.strike{position:relative}
+.strike::after{content:"";position:absolute;left:-4px;right:-4px;top:55%;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.f.in .strike::after{transform:scaleX(1)}
+.f.in .li:nth-child(3) .strike::after{transition-delay:.5s}.f.in .li:nth-child(4) .strike::after{transition-delay:.9s}.f.in .li:nth-child(2) .strike::after{transition-delay:.15s}
+.front{display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:14px;margin-bottom:14px;background:var(--panel2);font-size:26px}
+.front b{font-family:var(--display);font-size:28px;min-width:110px}
+.ttl7{font-family:var(--display);font-size:120px;font-weight:700;letter-spacing:-.04em;line-height:.95;margin-top:16px}
+.ttl7 span{background:linear-gradient(90deg,var(--orange),#ffd28a);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============ SLIDE 8: Amazon solution ============ */
+.steps8{display:flex;flex-direction:column;gap:64px;margin-top:90px}
+.row8{display:grid;grid-template-columns:90px 1fr;gap:30px;align-items:center}
+.numb{width:76px;height:76px;border-radius:20px;border:2px solid var(--orange);color:var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:38px;font-weight:700}
+.flow{display:flex;align-items:center;gap:0}
+.fstep{padding:28px 34px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:30px;min-width:340px}
+.fstep small{display:block;font-family:var(--mono);font-size:15px;color:var(--orange);letter-spacing:.16em;margin-bottom:6px}
+.arrow{width:90px;height:4px;background:var(--line);position:relative;overflow:hidden}
+.arrow i{position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left}
+.f.in .arrow i{animation:fill .5s forwards;animation-delay:.6s}
+.f.in .arrow + .fstep + .arrow i{animation-delay:1.2s}
+.backlog{display:grid;grid-template-columns:1fr 520px;gap:30px;align-items:center}
+.bl{height:140px;border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.bl .track{height:26px;border-radius:13px;background:#1b232e;overflow:hidden}
+.bl .track i{display:block;height:100%;width:100%;background:repeating-linear-gradient(45deg,var(--red) 0 14px,#d72f39 14px 28px);transition:width 3.2s cubic-bezier(.6,0,.2,1) .4s,background .4s}
+.f.in .bl .track i{width:4%;background:var(--green)}
+.bl .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:18px;color:var(--muted)}
+.chips{display:flex;gap:12px;flex-wrap:wrap}
+.chip{font-size:22px;padding:12px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.parallel{display:flex;align-items:center;gap:24px;padding:32px 34px;border-radius:16px;border:1px dashed #3a4656;font-size:30px}
+.parallel .flags{display:flex;gap:10px;margin-left:auto}
+
+/* ============ SLIDE 9: Brazil plan ============ */
+.plan9{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:56px}
+.plan9 .card{height:640px;display:flex;flex-direction:column;gap:18px}
+.plan9 .v{height:280px;border-radius:14px;background:var(--panel2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.plan9 h3{font-size:36px}
+.plan9 p{font-size:22px;color:var(--muted);line-height:1.45}
+.pn{font-family:var(--mono);color:var(--green);font-size:18px;letter-spacing:.18em}
+.dots{display:grid;grid-template-columns:repeat(14,1fr);gap:9px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#2a3542}
+.f.in .dots i{animation:lit .3s forwards;animation-delay:var(--d)}
+@keyframes lit{to{background:var(--green);box-shadow:0 0 8px var(--green)}}
+.quote{padding:30px;font-family:Georgia,serif;font-size:28px;line-height:1.35;font-style:italic;color:#dfe6ee;position:relative}
+.quote::before{content:"“";position:absolute;left:8px;top:-30px;font-size:120px;color:var(--green);opacity:.5}
+.quote small{display:block;font-family:var(--mono);font-style:normal;font-size:15px;color:var(--green);margin-top:16px;letter-spacing:.14em}
+.check{display:flex;flex-direction:column;gap:16px;width:80%}
+.check div{display:flex;gap:14px;align-items:center;font-size:22px;padding:12px 16px;border-radius:10px;background:#1b232e;opacity:.4;transition:opacity .4s}
+.check div i{width:28px;height:28px;border-radius:50%;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;color:transparent;transition:all .4s}
+.f.in .check div{opacity:1}
+.f.in .check div i{background:var(--green);border-color:var(--green);color:#04110a}
+.f.in .check div:nth-child(1),.f.in .check div:nth-child(1) i{transition-delay:.4s}
+.f.in .check div:nth-child(2),.f.in .check div:nth-child(2) i{transition-delay:.9s}
+.f.in .check div:nth-child(3),.f.in .check div:nth-child(3) i{transition-delay:1.4s}
+
+/* ============ SLIDE 10 ============ */
+.s10{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:50px}
+.ladder{display:flex;flex-direction:column;gap:14px}
+.rung{display:grid;grid-template-columns:70px 1fr;gap:20px;align-items:center;padding:20px 24px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.rung .n{font-family:var(--display);font-size:40px;font-weight:700;color:var(--green)}
+.rung h3{font-size:30px}
+.rung p{font-size:20px;color:var(--muted);margin-top:4px}
+.rung.money{opacity:.45;border-style:dashed}
+.rung.money .n{color:var(--dim)}
+.site{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#111}
+.site .bar{background:#dee1e6;height:40px;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:14px;color:#444}
+.site .bar i{width:11px;height:11px;border-radius:50%;background:#bbb}
+.site .bd{padding:26px 30px}
+.site .upd{font-family:var(--mono);font-size:15px;color:#0a7d3e;display:flex;align-items:center;gap:8px}
+.site .upd::before{content:"";width:9px;height:9px;border-radius:50%;background:#22c55e;animation:blink 1.2s steps(2) infinite}
+.site h4{font-family:var(--display);font-size:30px;margin:10px 0 16px}
+.qa{border-top:1px solid #e5e7eb;padding:12px 0;font-size:19px;display:flex;justify-content:space-between}
+.qa span{color:#888}
+.media{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.media div{display:flex;gap:16px;font-size:22px;align-items:baseline}
+.media b{font-family:var(--mono);color:var(--green)}
+
+/* ============ SLIDE 11: letter ============ */
+.s11{display:grid;grid-template-columns:620px 1fr;gap:90px;margin-top:20px;align-items:center}
+.phone{width:540px;height:900px;border-radius:60px;background:#0b0d10;border:10px solid #23272e;padding:22px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.6);margin-left:40px}
+.phone .scr{height:100%;border-radius:40px;background:#fff;color:#111;overflow:hidden;position:relative}
+.phone .notch{position:absolute;left:50%;top:10px;width:130px;height:32px;border-radius:20px;background:#000;transform:translateX(-50%);z-index:3}
+.mailh{padding:62px 26px 18px;border-bottom:1px solid #eee}
+.mailh .from{display:flex;align-items:center;gap:12px}
+.mailh .av{width:46px;height:46px;border-radius:50%;background:#131921;color:var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:22px}
+.mailh .from b{font-size:18px}.mailh .from small{display:block;color:#777;font-size:14px}
+.mailb{padding:24px 26px}
+.mailb h4{font-family:var(--display);font-size:32px;line-height:1.1;margin:0 0 16px}
+.mailb p{font-size:19px;line-height:1.5;color:#333;margin-bottom:14px}
+.mbtn{display:block;text-align:center;padding:15px;border-radius:10px;font-weight:600;font-size:18px;margin-top:12px}
+.mbtn.p{background:#ffd814;color:#111}.mbtn.s{border:1px solid #ccc}
+.mailb .warnb{margin-top:18px;background:#fff4e5;border-radius:10px;padding:14px;font-size:15px;color:#7a4b00;line-height:1.4}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:34px}
+.lang button{all:unset;cursor:pointer;padding:14px 26px;font-family:var(--mono);font-size:18px;letter-spacing:.12em;color:var(--muted)}
+.lang button.on{background:var(--green);color:#04110a}
+.ann{display:flex;flex-direction:column;gap:22px;margin-top:44px}
+.ann div{display:flex;gap:18px;font-size:26px;align-items:center}
+.ann i{font-style:normal;width:44px;height:44px;border-radius:12px;background:rgba(34,212,123,.14);color:var(--green);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;flex:none}
+.swap{transition:opacity .25s}
+.swap.fade{opacity:0}
+
+/* ============ SLIDE 12: AWS fix ============ */
+.s12{display:grid;grid-template-columns:640px 1fr;gap:56px;margin-top:46px}
+.status{border-radius:20px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.status .hd{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.status .hd b{font-family:var(--display);font-size:26px}
+.ok-banner{margin:20px 28px;padding:16px 20px;border-radius:12px;background:rgba(34,212,123,.12);color:var(--green);font-size:21px;display:flex;gap:12px;align-items:center}
+.svc{display:flex;justify-content:space-between;align-items:center;padding:15px 28px;border-top:1px solid var(--line);font-size:21px}
+.svc .st{font-family:var(--mono);font-size:16px;letter-spacing:.1em;display:flex;align-items:center;gap:10px;color:var(--red)}
+.svc .st .dot{background:var(--red);box-shadow:0 0 8px var(--red)}
+.slide.play .svc .st{animation:toGreen .4s forwards;animation-delay:var(--d)}
+.slide.play .svc .st .dot{animation:toGreenDot .4s forwards;animation-delay:var(--d)}
+@keyframes toGreen{to{color:var(--green)}}
+@keyframes toGreenDot{to{background:var(--green);box-shadow:0 0 8px var(--green)}}
+.awsteps{display:flex;flex-direction:column;gap:20px}
+.aws{display:grid;grid-template-columns:76px 1fr;gap:24px;padding:26px 28px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.aws .numb{border-color:var(--blue);color:var(--blue)}
+.aws h3{font-size:32px}
+.aws p{font-size:21px;color:var(--muted);margin-top:8px;line-height:1.4}
+.credit{margin-top:12px;display:inline-flex;gap:12px;align-items:center;font-family:var(--mono);font-size:17px;padding:10px 14px;border-radius:10px;background:rgba(77,163,255,.12);color:#9ccaff}
+
+/* ============ SLIDE 13: surprise ============ */
+#s13{text-align:center}
+.plus{font-family:var(--display);font-weight:700;font-size:230px;letter-spacing:-.05em;line-height:.9;margin-top:40px;background:linear-gradient(180deg,#fff,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 60px rgba(255,153,0,.35))}
+.plus small{font-size:100px;display:block;letter-spacing:-.02em}
+.clock{display:inline-flex;gap:14px;margin-top:30px;font-family:var(--mono);font-size:64px;font-weight:600}
+.clock span{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 20px;min-width:120px}
+.clock em{font-style:normal;color:var(--orange);align-self:center}
+.gifts{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:46px auto 0;max-width:1500px;text-align:left}
+.gifts .card{display:flex;flex-direction:column;gap:12px}
+.gifts h3{font-size:34px;color:var(--orange)}
+.gifts div div{font-size:25px;display:flex;gap:12px}
+.gifts div div::before{content:"+";color:var(--orange);font-family:var(--mono);font-weight:600}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-30px;width:12px;height:22px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(1200px) rotate(720deg)}}
+
+/* ============ SLIDE 14: timeline grid ============ */
+.grid14{display:grid;grid-template-columns:170px repeat(4,1fr);gap:14px;margin-top:44px}
+.ph{font-family:var(--mono);font-size:17px;letter-spacing:.16em;color:var(--orange);text-transform:uppercase;padding:12px 6px;border-bottom:3px solid var(--orange)}
+.lane{font-family:var(--display);font-size:30px;font-weight:700;display:flex;align-items:center}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-height:190px;display:flex;flex-direction:column;gap:10px}
+.cell div{font-size:19px;line-height:1.35;padding-left:16px;position:relative}
+.cell div::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.cell.empty{background:transparent;border-style:dashed;opacity:.35}
+
+/* ============ SLIDE 15 ============ */
+.thanks{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,8,12,.94);z-index:10;text-align:center}
+.thanks .mega{font-size:220px}
+.thanks p{font-size:26px;color:var(--muted);margin-top:40px}
+/* slide 8 sizing */
+.steps8{gap:56px;margin-top:80px}
+.row8{grid-template-columns:110px 1fr}
+.row8 .numb{width:100px;height:100px;border-radius:24px;font-size:48px}
+.row8 .fstep{padding:34px 40px;font-size:34px;min-width:380px}
+.row8 .fstep small{font-size:17px}
+.row8 .arrow{width:110px}
+.row8 .bl{height:180px;padding:28px 32px}
+.row8 .bl .track{height:38px;border-radius:19px}
+.row8 .bl .top{font-size:21px}
+.row8 .chips{flex-direction:column;gap:16px}
+.row8 .chip{font-size:28px;padding:20px 26px}
+.row8 .parallel{padding:40px 40px;font-size:34px}
+.row8 .parallel .tag{font-size:22px;padding:10px 18px}
+/* navigation */
+#nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:200;padding:8px 12px;border-radius:999px;background:rgba(14,19,26,.72);border:1px solid #222c38;backdrop-filter:blur(8px);opacity:.35;transition:opacity .3s}
+#nav:hover{opacity:1}
+#nav button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#eef2f6;font-size:20px;background:#1b232e}
+#nav button:hover{background:#ff9900;color:#06080c}
+#nav .dots{display:flex;gap:6px}
+#nav .dots button{width:10px;height:10px;font-size:0;background:#3a4656}
+#nav .dots button.on{background:#ff9900;width:26px;border-radius:5px}
+</style>
+<div id="bar"></div>
+<div id="num"></div>
+<div id="hint">→ next slide · ← back · F full screen</div>
+<div id="nav"><button id="pv" aria-label="Previous">‹</button><div class="dots" id="navdots"></div><button id="nx" aria-label="Next">›</button><button id="fs" aria-label="Full screen" title="Full screen (F)">⛶</button></div>
+<div id="stage">
+
+<!-- 1 · COLD OPEN -->
+<section class="slide" id="s1">
+  <div class="browser" id="br1">
+    <div class="chrome"><i></i><i></i><i></i><div class="url">🔒 <b>https://www.riverzon.example</b>/black-friday</div></div>
+    <div class="page">
+      <div class="store-h"><div class="logo">riverzon</div><div class="search"><span>Search the store</span><em></em></div><div style="font-size:15px">Hello, sign in<br><b>Account &amp; Lists</b></div><div style="font-size:15px"><b>🛒 Cart</b></div></div>
+      <div class="store-nav"><span>☰ All</span><span>Today's Deals</span><span>Black Friday Week</span><span>Prime</span><span>Customer Service</span><span>Gift Cards</span></div>
+      <div class="hero"><small>STARTS TOMORROW</small><strong>Black Friday Week</strong><span>Early deals are live. Up to 60% off.</span></div>
+      <div class="prods">
+        <div class="prod"><div class="img" style="--c:#2b2b2b"></div><div class="deal">-45% Early deal</div><div class="nm">Wireless headphones</div><div class="pr">$109.99</div></div>
+        <div class="prod"><div class="img" style="--c:#3b6ea5"></div><div class="deal">-30% Early deal</div><div class="nm">Smart speaker</div><div class="pr">$34.99</div></div>
+        <div class="prod"><div class="img" style="--c:#c2410c"></div><div class="deal">-50% Early deal</div><div class="nm">Air fryer XL</div><div class="pr">$69.00</div></div>
+        <div class="prod"><div class="img" style="--c:#6d28d9"></div><div class="deal">-35% Early deal</div><div class="nm">4K streaming stick</div><div class="pr">$24.99</div></div>
+        <div class="prod"><div class="img" style="--c:#0f766e"></div><div class="deal">-40% Early deal</div><div class="nm">E-reader</div><div class="pr">$89.99</div></div>
+      </div>
+      <div class="spinner"></div>
+      <div class="err"><div class="sad">ERROR · SERVICE UNAVAILABLE</div><div class="code">503</div><h4>Sorry! Something went wrong on our end.</h4><p>We can't process your request right now. Orders, returns and customer service are temporarily unavailable.</p></div>
+    </div>
+  </div>
+  <div class="term" id="term1"><div class="hd">root@unknown:~ — session 7f3a</div><div id="termtxt"></div></div>
+  <div class="title1" id="title1">
+    <div class="kick">Crisis communication challenge · Amazon</div>
+    <div class="mega"><span class="glt" data-t="BLACK">BLACK</span><br><span class="glt" data-t="FRIDAY">FRIDAY</span></div>
+    <div class="sub1">One attack. Three fronts. One goal.</div>
+    <div class="fronts"><span class="tag" style="color:var(--amz)"><i class="dot"></i>Amazon</span><span class="tag" style="color:var(--br)"><i class="dot"></i>Brazil</span><span class="tag" style="color:var(--aws)"><i class="dot"></i>AWS</span></div>
+    <div style="position:absolute;right:140px;bottom:70px;font-family:var(--mono);font-size:15px;color:var(--dim);letter-spacing:.1em">FICTIONAL CASE · MOCKUPS ARE ILLUSTRATIVE · NOT AFFILIATED WITH AMAZON</div>
+    <div class="team">Lucia Jiryes · Nour El Ghobri · Alia El Hadidi · Angelina Saviozzi · Maryana Mishina · Isabella Benede</div>
+  </div>
+  <div class="skip" id="skip1">PRESS → TO SKIP</div>
+</section>
+
+<!-- 2 · THE SITUATION -->
+<section class="slide" id="s2" data-first="800" data-gap="1300">
+  <div class="kick">The situation</div>
+  <h2>The day before Black Friday, <span class="o">Amazon goes dark.</span></h2>
+  <div class="tl">
+    <div class="tl-line"><i id="tl2"></i></div>
+    <div class="ev f"><div class="when">Thursday · 12:00</div>
+      <div class="card"><div class="viz ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#222c38" stroke-width="3"/><circle class="v" cx="18" cy="18" r="15.9" fill="none" stroke="#ff3d47" stroke-width="3" pathLength="100"/></svg><b>12h</b><small>OFFLINE</small></div>
+      <h3>Amazon is down for 12 hours</h3><p>Midday to midnight: no shopping, returns, changes or customer service.</p></div></div>
+    <div class="ev f"><div class="when">Thursday</div>
+      <div class="card"><div class="viz"><div class="rack"><div><i></i><i></i><i></i><em></em></div><div><i></i><i></i><i></i><em></em></div><div><i></i><i></i><i></i><em></em></div></div></div>
+      <h3>AWS goes down too</h3><p>All server and computing services, hitting the businesses that rely on them.</p></div></div>
+    <div class="ev f"><div class="when">The press</div>
+      <div class="card"><div class="viz"><div class="news"><span class="brk">BREAKING</span><strong>Data of 2 million Brazilian clients stolen</strong></div></div>
+      <h3>A breach is reported</h3><p>Data of 2 million Brazilian clients has been stolen.</p></div></div>
+    <div class="ev f last"><div class="when">Friday · 00:00</div>
+      <div class="card"><div class="viz"><div class="bf">BLACK FRIDAY<small>TRUST: DAMAGED</small></div></div>
+      <h3>Black Friday starts</h3><p>With Amazon's trust already damaged.</p></div></div>
+  </div>
+  <div class="take red f">Back online does not mean fixed: <b>the breach is still out there.</b></div>
+</section>
+
+<!-- 3 · THE REAL PROBLEM -->
+<section class="slide" id="s3" data-first="3200">
+  <div class="kick">The real problem</div>
+  <h2>Not the outage. <span class="r">A sudden loss of confidence.</span></h2>
+  <p style="font-size:28px;color:var(--muted);margin-top:18px">Three groups now doubt Amazon. Each front has its own problem, and needs its own answer.</p>
+  <div class="gauges">
+    <div class="gauge" data-c="#ff9900"><div class="g"></div><div class="state">TRUST</div><h3 style="color:var(--amz)">Amazon</h3><p>Customers doubt Amazon is reliable.</p></div>
+    <div class="gauge" data-c="#22d47b"><div class="g"></div><div class="state">TRUST</div><h3 style="color:var(--br)">Brazil</h3><p>Clients doubt Amazon can protect their data.</p></div>
+    <div class="gauge" data-c="#4da3ff"><div class="g"></div><div class="state">TRUST</div><h3 style="color:var(--aws)">AWS</h3><p>Businesses doubt the cloud they depend on.</p></div>
+  </div>
+  <div class="take f">So the question is: <b class="o">how do we rebuild trust on each front?</b></div>
+</section>
+
+<!-- 4 · PROBLEM 1 AMAZON -->
+<section class="slide" id="s4" data-gap="1000">
+  <div class="kick">Problem 1 · Amazon</div>
+  <h2>Locked out at <span class="o">the worst moment.</span></h2>
+  <div class="stk">
+    <div class="card f"><div class="w"><div class="toast"><b>⚠ We couldn't process your order</b>Please try again later.</div><div class="btn-dis">Cancel order</div></div>
+      <h3>Customers</h3><p>Could not buy, cancel or change orders for 12 hours. Delayed refunds, and a reason to switch to a more reliable competitor.</p></div>
+    <div class="card f"><div class="w"><div class="lbl">Seller sales · today</div><div class="big r">$0.00</div><svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 30 L40 22 L80 28 L110 14 L130 70 L300 70" stroke="#ff3d47"/></svg></div>
+      <h3>Sellers</h3><p>Lost sales at the most important moment of the year.</p></div>
+    <div class="card f"><div class="w"><div class="lbl">Support queue</div><div class="big o" id="queue">0</div><div class="mini"><span>overtime</span><span>no instructions</span></div></div>
+      <h3>Employees</h3><p>A backlog of work, stress and overtime, with no clear instructions.</p></div>
+    <div class="card f"><div class="w"><div class="lbl">Business impact</div><svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 12 L60 16 L100 14 L140 34 L190 46 L240 62 L300 74" stroke="#ff3d47"/></svg><div class="mini"><span>profit ↓</span><span>reputation ↓</span><span>legal risk ↑</span></div></div>
+      <h3>Management</h3><p>Lost transactions, lower profit, reputational damage and possible legal claims.</p></div>
+  </div>
+  <div class="take f">Back online does not clear the backlog, <b class="o">and demand keeps rising.</b></div>
+</section>
+
+<!-- 5 · PROBLEM 2 BRAZIL -->
+<section class="slide" id="s5" data-first="1800" data-gap="1100">
+  <div class="kick">Problem 2 · Brazil</div>
+  <h2>Brazil heard it <span class="r">from the press</span>, not from Amazon.</h2>
+  <div class="br5">
+    <div class="leak">
+      <div class="cnt" id="leak5">0</div>
+      <div class="cap">Brazilian clients' personal data <b class="r">stolen.</b></div>
+      <div class="rows"><div id="rows5"></div></div>
+    </div>
+    <div>
+      <div class="pressc f"><span class="brk">URGENTE</span><strong>Dados de 2 milhões de clientes da Amazon no Brasil vazam</strong><em>“Data of 2 million Amazon clients in Brazil leaked” · illustrative headline, fictional case</em></div>
+      <div class="notus f">→ Source: the press. Not Amazon.</div>
+      <div class="risks f">
+        <div class="risk"><b class="r">Fraud risk</b><span>Stolen data can be used for fraud and phishing.</span></div>
+        <div class="risk"><b class="r">Feeling unsafe</b><span>Clients don't know what was taken or how protected they are.</span></div>
+        <div class="risk"><b class="r">Legal duty</b><span>Brazil's data protection law (LGPD) requires clear notification.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="take green f">Not a payment problem, a trust problem. <b class="g">How do we recover their trust, not just compensate them?</b></div>
+</section>
+
+<!-- 6 · PROBLEM 3 AWS -->
+<section class="slide" id="s6" data-first="5000">
+  <div class="kick">Problem 3 · AWS</div>
+  <h2>One shutdown, <span class="b">many victims.</span></h2>
+  <div class="chain" id="chain6">
+    <div class="node" style="--i:0"><div class="c">AWS</div><h3>AWS offline</h3><p>All server and computing services down for 12 hours.</p><div class="tiles" id="tiles6"></div></div>
+    <div class="node" style="--i:1"><div class="c">B2B</div><h3>Businesses stuck</h3><p>Companies on AWS, on the eve of Black Friday.</p></div>
+    <div class="node" style="--i:2"><div class="c">$</div><h3>Lost sales</h3><p>Their shops and apps stopped working.</p></div>
+    <div class="node" style="--i:3"><div class="c">!!</div><h3>Angry customers</h3><p>The problem passed down the chain.</p></div>
+  </div>
+  <div class="take blue f">Clients now question AWS's reliability and security. <b class="b">How does AWS win back business confidence?</b></div>
+</section>
+
+<!-- 7 · STRATEGY -->
+<section class="slide" id="s7" data-first="900" data-gap="1200">
+  <div class="kick ok">Our strategy</div>
+  <div class="ttl7"><span>Controlled transparency.</span></div>
+  <div class="strat">
+    <div class="card f"><h3><span class="ic ok" style="width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">✓</span>Be the trusted source</h3>
+      <div class="li"><span class="ic ok">✓</span>Fast official statements</div>
+      <div class="li"><span class="ic ok">✓</span>One media briefing</div>
+      <div class="li"><span class="ic ok">✓</span>No ad campaign about the breach</div></div>
+    <div class="card f"><h3>Three responses, one plan each</h3>
+      <div class="front"><b style="color:var(--amz)">Amazon</b><span class="m">global</span></div>
+      <div class="front"><b style="color:var(--br)">Brazil</b><span class="m">local</span></div>
+      <div class="front"><b style="color:var(--aws)">AWS</b><span class="m">businesses</span></div></div>
+    <div class="card f"><h3><span class="ic no" style="width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">✕</span>What we will not do</h3>
+      <div class="li"><span class="ic no">✕</span><span class="strike">Make the breach sound smaller</span></div>
+      <div class="li"><span class="ic no">✕</span><span class="strike">Blame only the hackers</span></div>
+      <div class="li"><span class="ic no">✕</span><span class="strike">Promise what we cannot deliver</span></div></div>
+  </div>
+  <div class="take green f">Goal: <b class="g">become the main trusted source, as fast as possible.</b></div>
+</section>
+
+<!-- 8 · SOLUTION 1 AMAZON -->
+<section class="slide" id="s8" data-gap="1500">
+  <div class="kick ok">Solution 1 · Amazon</div>
+  <h2>Statements first, then media, <span class="o">then the backlog.</span></h2>
+  <div class="steps8">
+    <div class="row8 f"><div class="numb">1</div>
+      <div class="flow"><div class="fstep"><small>FIRST</small>Brief employees</div><div class="arrow"><i></i></div><div class="fstep"><small>THEN</small>Public statements</div><div class="arrow"><i></i></div><div class="fstep"><small>THEN</small>One media briefing<br><span class="m" style="font-size:20px">+ written answers online</span></div></div></div>
+    <div class="row8 f"><div class="numb">2</div>
+      <div class="backlog"><div class="bl"><div class="top"><span>BACKLOG · returns · orders · requests</span><span class="g">cleared first</span></div><div class="track"><i></i></div></div>
+      <div class="chips"><div class="chip">+ Temporary extra staff</div><div class="chip">+ Prepared scripts for agents</div></div></div></div>
+    <div class="row8 f"><div class="numb">3</div>
+      <div class="parallel"><span class="m mono" style="font-size:18px;letter-spacing:.15em">IN PARALLEL</span><b>Law enforcement</b><div class="flags"><span class="tag" style="color:var(--text)">US</span><span class="tag" style="color:var(--green)">Brazil</span></div></div></div>
+  </div>
+</section>
+
+<!-- 9 · SOLUTION 2 BRAZIL PLAN -->
+<section class="slide" id="s9" data-gap="1400">
+  <div class="kick ok">Solution 2 · Brazil</div>
+  <h2>The plan: <span class="g">talk to Brazilians directly.</span></h2>
+  <div class="plan9">
+    <div class="card f"><div class="v"><div class="dots" id="dots9"></div></div><div class="pn">STEP 1</div><h3>Tell every affected client</h3><p>Amazon writes to each individual who was affected, one by one.</p></div>
+    <div class="card f"><div class="v"><div class="quote">We were attacked, your data was exposed, and here is exactly what we are doing about it.<small>— HEAD OF AMAZON BRAZIL</small></div></div><div class="pn">STEP 2</div><h3>Speak in first person</h3><p>The head of Amazon in Brazil talks publicly about the problem and what happened.</p></div>
+    <div class="card f"><div class="v"><div class="check"><div><i>✓</i>New password for everyone affected</div><div><i>✓</i>Extra login checks (2FA)</div><div><i>✓</i>Warning about scam messages</div></div></div><div class="pn">STEP 3</div><h3>Protect now</h3><p>Help people stay safe right away.</p></div>
+  </div>
+</section>
+
+<!-- 10 · TRUST FIRST -->
+<section class="slide" id="s10">
+  <div class="kick ok">Solution 2 · Brazil</div>
+  <h2>Trust first, <span class="m" style="text-decoration:line-through;text-decoration-color:var(--red)">money</span> <span class="g">later.</span></h2>
+  <div class="s10">
+    <div class="ladder">
+      <div class="rung f"><div class="n">1</div><div><h3>No money talk at first</h3><p>Show that we care before we compensate.</p></div></div>
+      <div class="rung f"><div class="n">2</div><div><h3>Keep them informed</h3><p>Update clients on every new fact as we learn it.</p></div></div>
+      <div class="rung f"><div class="n">3</div><div><h3>Show it with actions</h3><p>Protection, respect and honesty rebuild trust, not money.</p></div></div>
+      <div class="rung money f"><div class="n">$</div><div><h3>Compensation</h3><p>Only later, once trust is back.</p></div></div>
+    </div>
+    <div class="f">
+      <div class="site"><div class="bar"><i></i><i></i><i></i>&nbsp; store.example/aviso-de-seguranca · mockup</div>
+        <div class="bd"><div class="upd">Last updated <span id="ago10">just now</span></div><h4>Your questions, answered</h4>
+          <div class="qa">What data was taken?<span>+</span></div><div class="qa">Am I affected?<span>+</span></div><div class="qa">What should I do now?<span>+</span></div><div class="qa">What is Amazon doing?<span>+</span></div></div></div>
+      <div class="media"><div style="font-family:var(--display);font-size:28px;font-weight:700">Media: statements first</div>
+        <div><b>01</b>One fast briefing for all media</div>
+        <div><b>02</b>Every question answered in writing on our website</div>
+        <div><b>03</b>Press meeting + website updated continuously</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · LETTER -->
+<section class="slide" id="s11">
+  <div class="s11">
+    <div class="phone"><div class="scr"><div class="notch"></div>
+      <div class="mailh"><div class="from"><div class="av">C</div><div><b>Customer Care · mockup</b><small class="swap" data-pt="para você · agora" data-en="to you · now">para você · agora</small></div></div></div>
+      <div class="mailb">
+        <h4 class="swap" data-pt="Um aviso importante sobre os seus dados" data-en="An important notice about your data">Um aviso importante sobre os seus dados</h4>
+        <p class="swap" data-pt="Estamos escrevendo diretamente para você. Seus dados pessoais foram expostos em um ataque à Amazon." data-en="We are writing to you directly. Your personal data was exposed in an attack on Amazon.">Estamos escrevendo diretamente para você. Seus dados pessoais foram expostos em um ataque à Amazon.</p>
+        <p class="swap" data-pt="Redefina sua senha e ative a verificação em duas etapas." data-en="Reset your password and turn on two-step verification.">Redefina sua senha e ative a verificação em duas etapas.</p>
+        <span class="mbtn p swap" data-pt="Redefinir senha" data-en="Reset password">Redefinir senha</span>
+        <span class="mbtn s swap" data-pt="Ativar verificação em duas etapas" data-en="Turn on two-step verification">Ativar verificação em duas etapas</span>
+        <div class="warnb swap" data-pt="⚠ A Amazon nunca pede sua senha por e-mail ou SMS." data-en="⚠ Amazon will never ask for your password by email or SMS.">⚠ A Amazon nunca pede sua senha por e-mail ou SMS.</div>
+      </div></div></div>
+    <div>
+      <div class="kick ok">Examples · Brazil</div>
+      <h2 style="font-size:84px">What affected Brazilians <span class="g">would receive.</span></h2>
+      <div class="lang" id="lang11"><button class="on" data-l="pt">PORTUGUÊS</button><button data-l="en">ENGLISH</button></div>
+      <div class="ann">
+        <div class="f"><i>01</i>Written directly to each client</div>
+        <div class="f"><i>02</i>In their own language</div>
+        <div class="f"><i>03</i>Two clear actions to stay safe</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · SOLUTION 3 AWS -->
+<section class="slide" id="s12">
+  <div class="kick ok">Solution 3 · AWS</div>
+  <h2 style="font-size:62px">Support businesses, then <span class="b">prove it won't happen again.</span></h2>
+  <div class="s12">
+    <div class="status"><div class="hd"><b>Cloud Service Health</b><span class="m mono" style="font-size:15px">STATUS PAGE · MOCKUP</span></div>
+      <div class="ok-banner">✓ Services restored · incident report available</div>
+      <div class="svc"><span>Compute</span><span class="st" style="--d:.6s"><i class="dot"></i><b>DOWN</b></span></div>
+      <div class="svc"><span>Storage</span><span class="st" style="--d:1s"><i class="dot"></i><b>DOWN</b></span></div>
+      <div class="svc"><span>Databases</span><span class="st" style="--d:1.4s"><i class="dot"></i><b>DOWN</b></span></div>
+      <div class="svc"><span>Networking</span><span class="st" style="--d:1.8s"><i class="dot"></i><b>DOWN</b></span></div>
+      <div class="svc"><span>US East · EU West · South America</span><span class="st" style="--d:2.2s"><i class="dot"></i><b>DOWN</b></span></div>
+    </div>
+    <div class="awsteps">
+      <div class="aws f"><div class="numb">1</div><div><h3>Inform clearly</h3><p>A short written statement on what happened, confirmation that services are restored, and a public AWS status page.</p></div></div>
+      <div class="aws f"><div class="numb">2</div><div><h3>Compensate automatically</h3><p>SLA credits paid without waiting for clients to claim them, plus a technical report for major clients.</p><div class="credit">✓ SLA credit applied to your account · no claim needed</div></div></div>
+      <div class="aws f"><div class="numb">3</div><div><h3>Prevent it again</h3><p>Independent security audit, backups and redundancy across regions, regular attack drills, lessons shared with clients.</p></div></div>
+    </div>
+  </div>
+  <div class="take blue f" style="bottom:50px">Show it with actions, <b class="b">not just promises.</b></div>
+</section>
+
+<!-- 13 · SURPRISE -->
+<section class="slide" id="s13" data-first="1200">
+  <div class="confetti" id="conf13"></div>
+  <div class="kick" style="justify-content:center">The surprise from Amazon</div>
+  <div class="plus">+24 HOURS<small>of Black Friday</small></div>
+  <div class="clock" id="clock13"><span>24</span><em>:</em><span>00</span><em>:</em><span>00</span></div>
+  <p style="font-size:28px;color:var(--muted);margin-top:24px">Extended for everyone, to make up for the outage.</p>
+  <div class="gifts">
+    <div class="card f"><h3>Customers</h3><div>A full extra day of Black Friday deals</div><div>A thank-you for their patience</div></div>
+    <div class="card f"><h3>Sellers</h3><div>Fees waived for the 12 hours of downtime</div><div>Extra promotion during the extension</div></div>
+  </div>
+</section>
+
+<!-- 14 · TIMELINE -->
+<section class="slide" id="s14" data-first="800" data-gap="1200">
+  <div class="kick ok">Timeline</div>
+  <h2>Who hears what, <span class="o">and when.</span></h2>
+  <div class="grid14">
+    <div></div>
+    <div class="ph f" data-step="1">Before going public</div>
+    <div class="ph f" data-step="2">First 24 hours</div>
+    <div class="ph f" data-step="3">The coming week</div>
+    <div class="ph f" data-step="4">The following months</div>
+
+    <div class="lane" style="color:var(--amz)">Amazon</div>
+    <div class="cell f" data-step="1" style="--c:var(--amz)"><div>Brief all employees first</div></div>
+    <div class="cell f" data-step="2" style="--c:var(--amz)"><div>Official statement</div><div>One media briefing, written answers online</div><div>+24h of Black Friday, extra service staff</div></div>
+    <div class="cell f empty" data-step="3"></div>
+    <div class="cell f" data-step="4" style="--c:var(--amz)"><div>Law enforcement and SEC disclosure</div></div>
+
+    <div class="lane" style="color:var(--br)">Brazil</div>
+    <div class="cell f empty" data-step="1"></div>
+    <div class="cell f" data-step="2" style="--c:var(--br)"><div>First-person statement and letters</div><div>Password reset, 2FA, hotline</div></div>
+    <div class="cell f" data-step="3" style="--c:var(--br)"><div>ANPD notified (e.g. within 3 business days)</div><div>Answers page updated with every new fact</div></div>
+    <div class="cell f empty" data-step="4"></div>
+
+    <div class="lane" style="color:var(--aws)">AWS</div>
+    <div class="cell f empty" data-step="1"></div>
+    <div class="cell f" data-step="2" style="--c:var(--aws)"><div>Statement and status page</div></div>
+    <div class="cell f" data-step="3" style="--c:var(--aws)"><div>SLA credits paid automatically</div></div>
+    <div class="cell f" data-step="4" style="--c:var(--aws)"><div>Technical report, audit, redundancy, drills</div></div>
+  </div>
+</section>
+
+<!-- 15 · CONCLUSION -->
+<section class="slide" id="s15">
+  <div class="kick ok">Conclusion</div>
+  <h2>Our main goal: <span class="g">gaining trust back.</span></h2>
+  <div class="gauges" style="margin-top:40px">
+    <div class="gauge" data-c="#ff9900"><div class="g"></div><div class="state">TRUST</div><h3 style="color:var(--amz)">Amazon</h3><p>Customers are heard, the backlog is cleared and Black Friday is made right.</p></div>
+    <div class="gauge" data-c="#22d47b"><div class="g"></div><div class="state">TRUST</div><h3 style="color:var(--br)">Brazil</h3><p>Clients heard it from us first and know how they are protected.</p></div>
+    <div class="gauge" data-c="#4da3ff"><div class="g"></div><div class="state">TRUST</div><h3 style="color:var(--aws)">AWS</h3><p>Businesses see what changed, with commitments they can measure.</p></div>
+  </div>
+  <div class="thanks f" data-manual>
+    <div class="kick ok">back online</div>
+    <div class="mega"><span class="glt" data-t="Thank you.">Thank you.</span></div>
+    <p>Lucia Jiryes · Nour El Ghobri · Alia El Hadidi · Angelina Saviozzi · Maryana Mishina · Isabella Benede</p>
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0, steps=[], stepIdx=0, timers=[], intervals=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+const every=(fn,ms)=>intervals.push(setInterval(fn,ms));
+function clearAll(){timers.forEach(clearTimeout);intervals.forEach(clearInterval);timers=[];intervals=[];}
+
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.setProperty('--s',s);}
+addEventListener('resize',fit);fit();
+
+function count(el,to,dur,fmt){const t0=performance.now();fmt=fmt||(v=>Math.round(v).toLocaleString('en-US'));
+  (function tick(t){const p=Math.min(1,(t-t0)/dur);const e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1&&slides[cur].contains(el))requestAnimationFrame(tick);})(t0);}
+
+/* gauges */
+function buildGauges(){document.querySelectorAll('.gauge').forEach(g=>{const c=g.dataset.c;
+  g.querySelector('.g').innerHTML=`<svg viewBox="0 0 420 240"><path d="M40 210 A170 170 0 0 1 380 210" fill="none" stroke="#1d2631" stroke-width="26" stroke-linecap="round"/>
+  <path class="arc" d="M40 210 A170 170 0 0 1 380 210" fill="none" stroke="${c}" stroke-width="26" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+  <g class="ndl"><line x1="210" y1="210" x2="210" y2="70" stroke="#eef2f6" stroke-width="6" stroke-linecap="round"/></g><circle cx="210" cy="210" r="14" fill="#eef2f6"/>
+  <text x="40" y="238" fill="#5a6676" font-family="JetBrains Mono" font-size="15" text-anchor="middle">LOW</text><text x="380" y="238" fill="#5a6676" font-family="JetBrains Mono" font-size="15" text-anchor="middle">HIGH</text></svg>`;});}
+buildGauges();
+function setGauge(g,v,word,col,instant){const arc=g.querySelector('.arc'),n=g.querySelector('.ndl'),st=g.querySelector('.state');
+  if(instant){arc.style.transition=n.style.transition='none';}else{arc.style.transition=n.style.transition='';}
+  arc.style.strokeDashoffset=100-v;n.style.transform=`rotate(${-90+v*1.8}deg)`;st.textContent=word;st.style.color=col||'';
+  if(instant){void arc.getBoundingClientRect();}}
+
+/* fragments */
+function buildSteps(s){const fs=[...s.querySelectorAll('.f')];if(!fs.length)return[];
+  if(fs.some(f=>f.dataset.step)){const m={};fs.forEach(f=>{const k=+f.dataset.step||0;(m[k]=m[k]||[]).push(f)});return Object.keys(m).sort((a,b)=>a-b).map(k=>m[k]);}
+  return fs.map(f=>[f]);}
+function showStep(i,on){(steps[i]||[]).forEach(f=>f.classList.toggle('in',on));onStep(i,on);}
+
+/* per-slide hooks */
+const enter={
+ s1(){const br=document.getElementById('br1'),term=document.getElementById('term1'),tt=document.getElementById('termtxt'),ti=document.getElementById('title1');
+   intro.running=true;br.className='browser';term.classList.remove('show');ti.classList.remove('show');tt.innerHTML='';document.getElementById('skip1').style.opacity=1;
+   later(()=>br.classList.add('loading'),1600);
+   later(()=>{br.classList.remove('loading');br.classList.add('glitch')},3000);
+   later(()=>{br.classList.add('down')},3500);
+   later(()=>{br.classList.remove('glitch')},4100);
+   const lines=['$ connect amazon-internal --stealth','<span class="warn">[!]</span> access granted','$ shutdown --region all --service aws','<span class="warn">[!]</span> 12h outage scheduled','$ export br_customers.db','  ████████████████ 2,000,000 rows','$ exit'];
+   let t=5000;lines.forEach(l=>{later(()=>{term.classList.add('show');tt.innerHTML+=l+'<br>';},t);t+=450;});
+   later(()=>{tt.innerHTML+='<span class="cur"></span>'},t);
+   later(finishIntro,t+1300);},
+ s2(){document.getElementById('tl2').style.setProperty('--p','0%');},
+ s3(){const gs=slides[2].querySelectorAll('.gauge');gs.forEach(g=>setGauge(g,96,'TRUST · HIGH','',true));
+   const low=[[28,'SHAKEN'],[14,'BROKEN'],[24,'IN DOUBT']];gs.forEach((g,i)=>later(()=>setGauge(g,low[i][0],low[i][1],'#ff3d47'),700+i*450));},
+ s5(){count(document.getElementById('leak5'),2000000,3200);},
+ s10(){let s=0;const el=document.getElementById('ago10');el.textContent='just now';every(()=>{s+=1;el.textContent=s<60?s+'s ago':'1 min ago';},1000);},
+ s12(){slides[11].querySelectorAll(".svc .st").forEach(st=>{const b=st.querySelector("b");b.textContent="DOWN";later(()=>b.textContent="OPERATIONAL",parseFloat(st.style.getPropertyValue("--d"))*1000+200);});},
+ s13(){let left=24*3600;const sp=document.querySelectorAll('#clock13 span');const draw=()=>{const h=Math.floor(left/3600),m=Math.floor(left%3600/60),x=left%60;[h,m,x].forEach((v,i)=>sp[i].textContent=String(v).padStart(2,'0'));};draw();
+   every(()=>{left--;draw();},1000);confetti();},
+ s15(){const gs=slides[14].querySelectorAll('.gauge');const low=[28,14,24];gs.forEach((g,i)=>setGauge(g,low[i],'TRUST · LOW','#ff3d47',true));
+   const hi=[[90,'HEARD'],[86,'PROTECTED'],[88,'CONFIDENT']];gs.forEach((g,i)=>later(()=>setGauge(g,hi[i][0],'TRUST · '+hi[i][1],'#22d47b'),700+i*450));}
+};
+function onStep(i,on){const id=slides[cur].id;
+  if(id==='s2'){const n=Math.min(4,slides[cur].querySelectorAll('.ev.in').length);document.getElementById('tl2').style.setProperty('--p',(n?(n-1)/3*100:0)+'%');}
+  if(id==='s4'&&i===2&&on){const q=document.getElementById('queue');let v=0;q.textContent='0';every(()=>{v+=Math.floor(Math.random()*900+300);q.textContent=v.toLocaleString('en-US');},120);}
+}
+
+/* intro control for slide 1 */
+const intro={running:false};
+function finishIntro(){if(slides[cur].id!=='s1')return;clearAll();intro.running=false;
+  const br=document.getElementById('br1');br.className='browser down away';
+  document.getElementById('term1').classList.remove('show');document.getElementById('title1').classList.add('show');document.getElementById('skip1').style.opacity=0;}
+
+function go(n,showAll){if(n<0||n>=slides.length)return;clearAll();
+  slides[cur].classList.remove('active','play');cur=n;const s=slides[cur];
+  steps=buildSteps(s);s.querySelectorAll('.f').forEach(f=>f.classList.remove('in'));
+  s.classList.add('active');void s.offsetWidth;s.classList.add('play');
+  enter[s.id]&&enter[s.id]();
+  stepIdx=0;if(showAll){steps.forEach((_,i)=>showStep(i,true));stepIdx=steps.length;if(s.id==='s1')finishIntro();}
+  else{/* auto-reveal: content appears by itself */
+    let t=+(s.dataset.first||700);const gap=+(s.dataset.gap||900);
+    steps.forEach((st,i)=>{if(st.some(f=>f.hasAttribute('data-manual')))return;later(()=>showStep(i,true),t);t+=gap;});}
+  history.replaceState(null,'','#'+(cur+1));
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('num').textContent=String(cur+1).padStart(2,'0')+' / '+slides.length;
+  document.getElementById('hint').style.opacity=cur===0?1:0;
+  document.querySelectorAll("#navdots button").forEach((b,i)=>b.classList.toggle("on",i===cur));}
+function next(){/* manual items (e.g. final "Thank you") wait for a press; otherwise go to next slide */
+  const i=steps.findIndex(st=>st.some(f=>f.hasAttribute('data-manual')&&!f.classList.contains('in')));
+  if(i>=0){showStep(i,true);return;}go(cur+1);}
+function prev(){go(cur-1);}
+
+addEventListener('keydown',e=>{const k=e.key;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+  else if(k==='Home')go(0);else if(k==='End')go(slides.length-1,true);
+  else if(k==="f"||k==="F"){toggleFS();}
+  else if((k==='t'||k==='T')&&slides[cur].id==='s11'){setLang(lang==='pt'?'en':'pt');}
+  else if((k==='r'||k==='R')){go(cur);}});
+function toggleFS(){const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}}catch(e){}}
+document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("fs");if(b)b.textContent=document.fullscreenElement?"✕":"⛶";});
+/* on-screen nav + wheel */
+(function(){const d=document.getElementById("navdots");slides.forEach((s,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Slide "+(i+1));b.addEventListener("click",()=>go(i));d.appendChild(b);});
+  document.getElementById("pv").addEventListener("click",prev);document.getElementById("nx").addEventListener("click",next);
+  document.getElementById("fs").addEventListener("click",toggleFS);})();
+let wheelLock=0;addEventListener("wheel",e=>{const dy=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(dy)<25)return;const now=Date.now();if(now<wheelLock)return;wheelLock=now+700;dy>0?next():prev();},{passive:true});
+addEventListener('click',e=>{if(e.target.closest('button'))return;(e.clientX<innerWidth*0.25)?prev():next();});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){d<0?next():prev();e.preventDefault();}tx=null;});
+
+/* slide 5 leaked rows */
+(function(){const cities=['São Paulo','Rio de Janeiro','Belo Horizonte','Curitiba','Salvador','Recife','Porto Alegre','Brasília','Fortaleza','Manaus'];const dom=['gmail.com','hotmail.com','uol.com.br','outlook.com','yahoo.com.br'];
+  let h='';for(let i=0;i<36;i++){const id=String(Math.floor(Math.random()*9e6+1e6));const n=String.fromCharCode(97+Math.random()*26|0);
+    h+=`<span>#${id}</span>  ${n}*****@${dom[i%5]}  CPF ***.***.***-${String(Math.random()*99|0).padStart(2,'0')}  ${cities[i%10]}<br>`;}
+  document.getElementById('rows5').innerHTML=h+h;})();
+/* slide 6 tiles */
+(function(){let h='';for(let i=0;i<32;i++)h+=`<i style="--d:${(0.8+i*0.09+Math.random()*0.6).toFixed(2)}s"></i>`;document.getElementById('tiles6').innerHTML=h;})();
+/* slide 9 dots */
+(function(){let h='';for(let i=0;i<98;i++)h+=`<i style="--d:${(i*0.018+Math.random()*0.15).toFixed(2)}s"></i>`;document.getElementById('dots9').innerHTML=h;})();
+/* chain links */
+(function(){const ch=document.getElementById('chain6');const nodes=ch.querySelectorAll('.node');
+  function place(){ch.querySelectorAll('.link').forEach(l=>l.remove());for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1];
+    const l=document.createElement('div');l.className='link';l.style.setProperty('--i',i);l.style.left=(a.offsetLeft+a.offsetWidth/2+95)+'px';
+    l.style.width=(b.offsetLeft+b.offsetWidth/2-95-(a.offsetLeft+a.offsetWidth/2+95))+'px';l.innerHTML='<i></i>';ch.appendChild(l);}}
+  place();})();
+/* slide 11 language */
+let lang='pt';function setLang(l){lang=l;document.querySelectorAll('#lang11 button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  document.querySelectorAll('#s11 .swap').forEach(el=>{el.classList.add('fade');setTimeout(()=>{el.textContent=el.dataset[l];el.classList.remove('fade');},250);});}
+document.querySelectorAll('#lang11 button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+/* confetti */
+function confetti(){const c=document.getElementById('conf13');c.innerHTML='';const cols=['#ff9900','#ffd23f','#fff','#ff3d47','#22d47b','#4da3ff'];
+  for(let i=0;i<120;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%cols.length];
+    p.style.animationDuration=(2.5+Math.random()*2.5)+'s';p.style.animationDelay=(Math.random()*1.2)+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(p);}}
+
+const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+go(start, start>0 && false);
+})();
+</script>
+</html>
