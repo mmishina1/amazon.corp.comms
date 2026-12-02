@@ -280,7 +280,8 @@ p{margin:0}
 .rung .n{font-family:var(--display);font-size:40px;font-weight:700;color:var(--green)}
 .rung h3{font-size:30px}
 .rung p{font-size:20px;color:var(--muted);margin-top:4px}
-.rung.money{opacity:.45;border-style:dashed}
+.rung.money{border-style:dashed}
+.rung.money.in{opacity:.45}
 .rung.money .n{color:var(--dim)}
 .site{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#111}
 .site .bar{background:#dee1e6;height:40px;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:14px;color:#444}
@@ -390,6 +391,58 @@ p{margin:0}
 #nav .dots{display:flex;gap:6px}
 #nav .dots button{width:10px;height:10px;font-size:0;background:#3a4656}
 #nav .dots button.on{background:#ff9900;width:26px;border-radius:5px}
+/* slide 6: AWS cascade */
+.s6{display:grid;grid-template-columns:520px 1100px;gap:40px;margin-top:26px}
+.stages{display:flex;flex-direction:column;gap:12px}
+.stg{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:18px 22px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);opacity:.35;transition:all .5s}
+.stg b{font-family:var(--mono);font-size:22px;color:var(--dim);padding-top:5px}
+.stg h3{font-size:30px}
+.stg p{font-size:19px;color:var(--muted);margin-top:4px;line-height:1.35}
+.stg.on{opacity:1;border-left-color:var(--red);background:linear-gradient(90deg,rgba(255,61,71,.12),var(--panel) 65%)}
+.stg.on b{color:var(--red)}
+.replay{all:unset;cursor:pointer;align-self:flex-start;margin-top:6px;font-family:var(--mono);font-size:16px;letter-spacing:.12em;color:var(--muted);padding:10px 18px;border:1px solid var(--line);border-radius:999px;transition:all .2s}
+.replay:hover,.replay:focus-visible{color:var(--text);border-color:var(--blue)}
+.net{position:relative;width:1100px;height:640px}
+.net svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{stroke:#24405e;stroke-width:2;transition:stroke .4s}
+.ln.red{stroke:var(--red)}
+.ln.flow{stroke-dasharray:8 10;animation:flow .5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.cust{fill:var(--blue);transition:fill .4s}
+.cust.red{fill:var(--red)}
+.core{position:absolute;width:170px;height:170px;border-radius:50%;left:515px;top:235px;background:var(--panel);border:4px solid var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:46px;color:var(--blue);box-shadow:0 0 50px rgba(77,163,255,.35);transition:all .5s;z-index:3}
+.core small{font-family:var(--mono);font-size:14px;letter-spacing:.2em;font-weight:400;margin-top:4px}
+.core.down{border-color:var(--red);color:var(--red);box-shadow:0 0 80px rgba(255,61,71,.55)}
+.wave{position:absolute;left:600px;top:320px;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:3px solid var(--red);opacity:0;animation:wave 1.6s ease-out forwards;z-index:2;pointer-events:none}
+@keyframes wave{from{transform:scale(1);opacity:.85}to{transform:scale(3.4);opacity:0}}
+.biz{position:absolute;width:170px;margin:-30px 0 0 -85px;padding:9px 10px;border-radius:12px;background:var(--panel2);border:2px solid #2c4a6b;text-align:center;font-size:18px;font-weight:600;transition:all .4s;z-index:3}
+.biz small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--blue);margin-top:3px;font-weight:400}
+.biz.down{border-color:var(--red);background:#2a1418;animation:shake .35s}
+.biz.down small{color:var(--red)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.biz .loss{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-family:var(--mono);font-size:15px;font-weight:600;color:var(--red);opacity:0;white-space:nowrap}
+.biz.lost .loss{animation:rise 1.2s forwards}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:1;transform:translate(-50%,-24px)}}
+.bub{position:absolute;padding:8px 13px;border-radius:12px;background:#fff;color:#111;font-size:16px;font-weight:500;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:scale(0);transform-origin:0 100%;animation:pop .35s cubic-bezier(.2,1.6,.4,1) forwards;z-index:4}
+.bub i{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:#888;margin-bottom:2px}
+.bub.l{border-radius:14px 14px 4px 14px;transform-origin:100% 100%}
+@keyframes pop{to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.ln.flow,.wave,.biz.down{animation:none}}
+/* slide 12: AWS recovery */
+.ln.green{stroke:var(--green)}
+.cust.green{fill:var(--green)}
+.core.up{border-color:var(--green);color:var(--green);box-shadow:0 0 80px rgba(34,212,123,.45)}
+.wave.ok{border-color:var(--green)}
+.biz.up{border-color:var(--green);background:#0f2419}
+.biz.up small{color:var(--green)}
+.biz.paid .loss{color:var(--green)}
+.stg.ok.on{border-left-color:var(--green);background:linear-gradient(90deg,rgba(34,212,123,.12),var(--panel) 65%)}
+.stg.ok.on b{color:var(--green)}
+.stg.ok p{font-size:18px}
+.bub.ok i{color:#0a7d3e}
+.shield{position:absolute;left:600px;top:320px;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;border:3px dashed var(--green);opacity:0;transition:opacity .8s;animation:spin 14s linear infinite;z-index:2;pointer-events:none}
+.shield.on{opacity:.85}
+#s12 .s6{margin-top:42px}
 </style>
 <div id="bar"></div>
 <div id="num"></div>
@@ -504,14 +557,18 @@ p{margin:0}
 </section>
 
 <!-- 6 · PROBLEM 3 AWS -->
-<section class="slide" id="s6" data-first="5000">
+<section class="slide" id="s6" data-first="8600">
   <div class="kick">Problem 3 · AWS</div>
   <h2>One shutdown, <span class="b">many victims.</span></h2>
-  <div class="chain" id="chain6">
-    <div class="node" style="--i:0"><div class="c">AWS</div><h3>AWS offline</h3><p>All server and computing services down for 12 hours.</p><div class="tiles" id="tiles6"></div></div>
-    <div class="node" style="--i:1"><div class="c">B2B</div><h3>Businesses stuck</h3><p>Companies on AWS, on the eve of Black Friday.</p></div>
-    <div class="node" style="--i:2"><div class="c">$</div><h3>Lost sales</h3><p>Their shops and apps stopped working.</p></div>
-    <div class="node" style="--i:3"><div class="c">!!</div><h3>Angry customers</h3><p>The problem passed down the chain.</p></div>
+  <div class="s6">
+    <div class="stages">
+      <div class="stg"><b>01</b><div><h3>AWS offline</h3><p>All server and computing services down for 12 hours.</p></div></div>
+      <div class="stg"><b>02</b><div><h3>Businesses stuck</h3><p>Companies on AWS, on the eve of Black Friday.</p></div></div>
+      <div class="stg"><b>03</b><div><h3>Lost sales</h3><p>Their shops and apps stopped working.</p></div></div>
+      <div class="stg"><b>04</b><div><h3>Angry customers</h3><p>The problem passed down the chain.</p></div></div>
+      <button class="replay" id="replay6">↻ Replay the cascade</button>
+    </div>
+    <div class="net" id="net6"><svg id="svg6" viewBox="0 0 1100 640"></svg><div class="core" id="core6">AWS<small>ONLINE</small></div></div>
   </div>
   <div class="take blue f">Clients now question AWS's reliability and security. <b class="b">How does AWS win back business confidence?</b></div>
 </section>
@@ -613,25 +670,19 @@ p{margin:0}
 </section>
 
 <!-- 12 · SOLUTION 3 AWS -->
-<section class="slide" id="s12">
+<section class="slide" id="s12" data-first="8400">
   <div class="kick ok">Solution 3 · AWS</div>
   <h2 style="font-size:62px">Support businesses, then <span class="b">prove it won't happen again.</span></h2>
-  <div class="s12">
-    <div class="status"><div class="hd"><b>Cloud Service Health</b><span class="m mono" style="font-size:15px">STATUS PAGE · MOCKUP</span></div>
-      <div class="ok-banner">✓ Services restored · incident report available</div>
-      <div class="svc"><span>Compute</span><span class="st" style="--d:.6s"><i class="dot"></i><b>DOWN</b></span></div>
-      <div class="svc"><span>Storage</span><span class="st" style="--d:1s"><i class="dot"></i><b>DOWN</b></span></div>
-      <div class="svc"><span>Databases</span><span class="st" style="--d:1.4s"><i class="dot"></i><b>DOWN</b></span></div>
-      <div class="svc"><span>Networking</span><span class="st" style="--d:1.8s"><i class="dot"></i><b>DOWN</b></span></div>
-      <div class="svc"><span>US East · EU West · South America</span><span class="st" style="--d:2.2s"><i class="dot"></i><b>DOWN</b></span></div>
+  <div class="s6">
+    <div class="stages">
+      <div class="stg ok"><b>01</b><div><h3>Inform clearly</h3><p>A short written statement on what happened, confirmation that services are restored, and a public AWS status page.</p></div></div>
+      <div class="stg ok"><b>02</b><div><h3>Compensate automatically</h3><p>SLA credits paid without waiting for clients to claim them, plus a technical report for major clients.</p></div></div>
+      <div class="stg ok"><b>03</b><div><h3>Prevent it again</h3><p>Independent security audit, backups and redundancy across regions, regular attack drills, lessons shared with clients.</p></div></div>
+      <button class="replay" id="replay12">↻ Replay the recovery</button>
     </div>
-    <div class="awsteps">
-      <div class="aws f"><div class="numb">1</div><div><h3>Inform clearly</h3><p>A short written statement on what happened, confirmation that services are restored, and a public AWS status page.</p></div></div>
-      <div class="aws f"><div class="numb">2</div><div><h3>Compensate automatically</h3><p>SLA credits paid without waiting for clients to claim them, plus a technical report for major clients.</p><div class="credit">✓ SLA credit applied to your account · no claim needed</div></div></div>
-      <div class="aws f"><div class="numb">3</div><div><h3>Prevent it again</h3><p>Independent security audit, backups and redundancy across regions, regular attack drills, lessons shared with clients.</p></div></div>
-    </div>
+    <div class="net" id="net12"><svg id="svg12" viewBox="0 0 1100 640"></svg><div class="shield" id="shield12"></div><div class="core down" id="core12">AWS<small>OFFLINE</small></div></div>
   </div>
-  <div class="take blue f" style="bottom:50px">Show it with actions, <b class="b">not just promises.</b></div>
+  <div class="take green f">Show it with actions, <b class="g">not just promises.</b></div>
 </section>
 
 <!-- 13 · SURPRISE -->
@@ -744,8 +795,37 @@ const enter={
  s3(){const gs=slides[2].querySelectorAll('.gauge');gs.forEach(g=>setGauge(g,96,'TRUST · HIGH','',true));
    const low=[[28,'SHAKEN'],[14,'BROKEN'],[24,'IN DOUBT']];gs.forEach((g,i)=>later(()=>setGauge(g,low[i][0],low[i][1],'#ff3d47'),700+i*450));},
  s5(){count(document.getElementById('leak5'),2000000,3200);},
+ s6(){const N=net6,net=document.getElementById('net6'),core=document.getElementById('core6'),stg=slides[5].querySelectorAll('.stg');
+   net.querySelectorAll('.wave,.bub').forEach(e=>e.remove());core.className='core';core.innerHTML='AWS<small>ONLINE</small>';stg.forEach(e=>e.classList.remove('on'));
+   N.biz.forEach((b,i)=>{b.className='biz';b.querySelector('small').textContent=N.labels[i]+' · ONLINE';});
+   N.coreLn.forEach(l=>l.setAttribute('class','ln'));N.custLn.flat().forEach(l=>l.setAttribute('class','ln'));N.cust.flat().forEach(c=>c.setAttribute('class','cust'));
+   later(()=>{stg[0].classList.add('on');core.className='core down';core.innerHTML='AWS<small>OFFLINE</small>';},600);
+   [600,1000,1400].forEach(t=>later(()=>{const w=document.createElement('div');w.className='wave';net.appendChild(w);},t));
+   later(()=>stg[1].classList.add('on'),1600);
+   N.biz.forEach((b,i)=>{later(()=>N.coreLn[i].setAttribute('class','ln red flow'),1600+i*180);
+     later(()=>{N.coreLn[i].setAttribute('class','ln red');b.className='biz down';b.querySelector('small').textContent='503 · DOWN';},2100+i*180);});
+   later(()=>stg[2].classList.add('on'),3900);
+   N.biz.forEach((b,i)=>later(()=>b.classList.add('lost'),3900+i*120));
+   later(()=>stg[3].classList.add('on'),5300);
+   N.biz.forEach((_,i)=>{later(()=>N.custLn[i].forEach(l=>l.setAttribute('class','ln red flow')),5300+i*120);
+     later(()=>{N.custLn[i].forEach(l=>l.setAttribute('class','ln red'));N.cust[i].forEach(c=>c.setAttribute('class','cust red'));},5800+i*120);});
+   N.bubbles.forEach((b,i)=>later(()=>placeBub(net,b,false),6000+i*330));},
+ s12(){const N=net12,net=document.getElementById('net12'),core=document.getElementById('core12'),sh=document.getElementById('shield12'),stg=slides[11].querySelectorAll('.stg');
+   net.querySelectorAll('.wave,.bub').forEach(e=>e.remove());stg.forEach(e=>e.classList.remove('on'));sh.classList.remove('on');
+   core.className='core down';core.innerHTML='AWS<small>OFFLINE</small>';
+   N.biz.forEach(b=>{b.className='biz down';b.querySelector('small').textContent='503 · DOWN';b.querySelector('.loss').textContent='SLA credit ✓';});
+   N.coreLn.forEach(l=>l.setAttribute('class','ln red'));N.custLn.flat().forEach(l=>l.setAttribute('class','ln red'));N.cust.flat().forEach(c=>c.setAttribute('class','cust red'));
+   later(()=>{stg[0].classList.add('on');core.className='core up';core.innerHTML='AWS<small>RESTORED</small>';},700);
+   [700,1100].forEach(t=>later(()=>{const w=document.createElement('div');w.className='wave ok';net.appendChild(w);},t));
+   N.biz.forEach((b,i)=>{later(()=>N.coreLn[i].setAttribute('class','ln green flow'),1300+i*180);
+     later(()=>{N.coreLn[i].setAttribute('class','ln green');b.className='biz up';b.querySelector('small').textContent='ONLINE ✓';},1800+i*180);});
+   later(()=>stg[1].classList.add('on'),3500);
+   N.biz.forEach((b,i)=>later(()=>b.classList.add("paid","lost"),3500+i*120));
+   later(()=>{stg[2].classList.add('on');sh.classList.add('on');},5000);
+   N.biz.forEach((_,i)=>{later(()=>N.custLn[i].forEach(l=>l.setAttribute('class','ln green flow')),5100+i*120);
+     later(()=>{N.custLn[i].forEach(l=>l.setAttribute('class','ln green'));N.cust[i].forEach(c=>c.setAttribute('class','cust green'));},5600+i*120);});
+   N.bubbles.forEach((b,i)=>later(()=>placeBub(net,b,true),5800+i*300));},
  s10(){let s=0;const el=document.getElementById('ago10');el.textContent='just now';every(()=>{s+=1;el.textContent=s<60?s+'s ago':'1 min ago';},1000);},
- s12(){slides[11].querySelectorAll(".svc .st").forEach(st=>{const b=st.querySelector("b");b.textContent="DOWN";later(()=>b.textContent="OPERATIONAL",parseFloat(st.style.getPropertyValue("--d"))*1000+200);});},
  s13(){let left=24*3600;const sp=document.querySelectorAll('#clock13 span');const draw=()=>{const h=Math.floor(left/3600),m=Math.floor(left%3600/60),x=left%60;[h,m,x].forEach((v,i)=>sp[i].textContent=String(v).padStart(2,'0'));};draw();
    every(()=>{left--;draw();},1000);confetti();},
  s15(){const gs=slides[14].querySelectorAll('.gauge');const low=[28,14,24];gs.forEach((g,i)=>setGauge(g,low[i],'TRUST · LOW','#ff3d47',true));
@@ -803,16 +883,35 @@ let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventLi
   let h='';for(let i=0;i<36;i++){const id=String(Math.floor(Math.random()*9e6+1e6));const n=String.fromCharCode(97+Math.random()*26|0);
     h+=`<span>#${id}</span>  ${n}*****@${dom[i%5]}  CPF ***.***.***-${String(Math.random()*99|0).padStart(2,'0')}  ${cities[i%10]}<br>`;}
   document.getElementById('rows5').innerHTML=h+h;})();
-/* slide 6 tiles */
-(function(){let h='';for(let i=0;i<32;i++)h+=`<i style="--d:${(0.8+i*0.09+Math.random()*0.6).toFixed(2)}s"></i>`;document.getElementById('tiles6').innerHTML=h;})();
 /* slide 9 dots */
 (function(){let h='';for(let i=0;i<98;i++)h+=`<i style="--d:${(i*0.018+Math.random()*0.15).toFixed(2)}s"></i>`;document.getElementById('dots9').innerHTML=h;})();
-/* chain links */
-(function(){const ch=document.getElementById('chain6');const nodes=ch.querySelectorAll('.node');
-  function place(){ch.querySelectorAll('.link').forEach(l=>l.remove());for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1];
-    const l=document.createElement('div');l.className='link';l.style.setProperty('--i',i);l.style.left=(a.offsetLeft+a.offsetWidth/2+95)+'px';
-    l.style.width=(b.offsetLeft+b.offsetWidth/2-95-(a.offsetLeft+a.offsetWidth/2+95))+'px';l.innerHTML='<i></i>';ch.appendChild(l);}}
-  place();})();
+/* AWS network maps: slide 6 (cascade) and slide 12 (recovery) */
+function makeNet(id){const N={biz:[],coreLn:[],custLn:[],cust:[],bubbles:[]};const svg=document.getElementById('svg'+id),net=document.getElementById('net'+id);const cx=600,cy=320;
+  const B=[['Online shop','RETAIL','My cart just vanished?!','Orders flowing again'],['Streaming app','MEDIA','Nothing loads. Cancelling.','Clear report, thank you'],['Banking app','FINANCE','Can\'t see my money!!','Got my credit, no claim'],['Delivery app','LOGISTICS','Where is my order?','Status page kept us updated'],
+           ['Game servers','GAMING','Servers down AGAIN','Stable all weekend'],['Travel booking','TRAVEL','Booking failed twice','Back online, all good'],['Food ordering','FOOD','App won\'t take my order','Love the transparency'],['Ticketing site','EVENTS','Lost my concert tickets','Tickets are back']];
+  const handles=['@maria_sp','@jake.t','@lena_k','@omar88','@noobmaster','@carla.v','@dev_tom','@sofi_r'];
+  let s='';
+  B.forEach((b,i)=>{const a=-Math.PI/2+i*Math.PI/4,bx=cx+280*Math.cos(a),by=cy+195*Math.sin(a);
+    s+=`<line class="ln" data-c="${i}" x1="${cx}" y1="${cy}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>`;
+    for(let j=0;j<5;j++){const aa=a+(j-2)*0.14,ux=cx+400*Math.cos(aa),uy=cy+290*Math.sin(aa);
+      s+=`<line class="ln" data-u="${i}" x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${ux.toFixed(1)}" y2="${uy.toFixed(1)}"/><circle class="cust" data-u="${i}" cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="7"/>`;
+      if(j===2)N.bubbles.push({x:ux,y:uy,c:Math.cos(a),s:Math.sin(a),text:b[2],good:b[3],h:handles[i]});}
+    const d=document.createElement('div');d.className='biz';d.style.left=bx+'px';d.style.top=by+'px';
+    d.innerHTML=`${b[0]}<small>${b[1]} · ONLINE</small><span class="loss">$0 sales</span>`;net.appendChild(d);N.biz.push(d);});
+  svg.innerHTML=s;
+  N.coreLn=B.map((_,i)=>svg.querySelector(`line[data-c="${i}"]`));
+  N.custLn=B.map((_,i)=>[...svg.querySelectorAll(`line[data-u="${i}"]`)]);
+  N.cust=B.map((_,i)=>[...svg.querySelectorAll(`circle[data-u="${i}"]`)]);
+  N.labels=B.map(b=>b[1]);return N;}
+function placeBub(net,b,ok){const d=document.createElement('div');d.className='bub'+(ok?' ok':'');d.innerHTML=`<i>${b.h}</i>${ok?b.good:b.text}`;
+  if(b.c>0.3){d.style.left=(b.x+14)+'px';d.style.top=(b.y-24)+'px';d.style.transformOrigin='0 50%';}
+  else if(b.c<-0.3){d.style.left=(b.x-14)+'px';d.style.top=(b.y-24)+'px';d.style.translate='-100% 0';d.style.transformOrigin='100% 50%';}
+  else if(b.s<0){d.style.left=b.x+'px';d.style.top=(b.y-64)+'px';d.style.translate='-50% 0';d.style.transformOrigin='50% 100%';}
+  else{d.style.left=b.x+'px';d.style.top=(b.y+14)+'px';d.style.translate='-50% 0';d.style.transformOrigin='50% 0';}
+  net.appendChild(d);}
+const net6=makeNet(6),net12=makeNet(12);
+document.getElementById('replay6').addEventListener('click',()=>go(cur));
+document.getElementById('replay12').addEventListener('click',()=>go(cur));
 /* slide 11 language */
 let lang='pt';function setLang(l){lang=l;document.querySelectorAll('#lang11 button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   document.querySelectorAll('#s11 .swap').forEach(el=>{el.classList.add('fade');setTimeout(()=>{el.textContent=el.dataset[l];el.classList.remove('fade');},250);});}
